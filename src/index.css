@@ -1,0 +1,237 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-sans: 'DM Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --mayapada-navy: #0B2C5F;
+    --mayapada-navy-deep: #071E42;
+    --ocean-primary: #0B4F8A;
+    --ocean-deep: #0B2C5F;
+    --fresh-green: #00A859;
+    --leaf-green: #16A34A;
+  }
+
+  body {
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono, .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ==================== iOS Glassmorphism Mayapada (Hijau Daun · Biru Tua/Navy · White) ==================== */
+@layer components {
+  .glass-canvas {
+    background:
+      radial-gradient(1040px 560px at 10% -10%, rgba(11, 44, 95, 0.13), transparent 60%),
+      radial-gradient(880px 520px at 90% 4%, rgba(0, 168, 89, 0.14), transparent 56%),
+      radial-gradient(640px 420px at 50% 96%, rgba(11, 79, 138, 0.08), transparent 60%),
+      linear-gradient(155deg, #F3F8FC 0%, #F2FAF6 48%, #ECF3FA 100%);
+  }
+
+  .dark .glass-canvas {
+    background:
+      radial-gradient(960px 540px at 12% -8%, rgba(11, 79, 138, 0.24), transparent 60%),
+      radial-gradient(820px 500px at 88% 8%, rgba(0, 168, 89, 0.15), transparent 56%),
+      linear-gradient(155deg, #051126 0%, #071B36 52%, #040D1E 100%);
+  }
+
+  /* Efek Muncul (Floating / Raised iOS Glass Card) */
+  .glass-raised {
+    background: rgba(255, 255, 255, 0.80);
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.84);
+    box-shadow:
+      0 12px 32px -10px rgba(11, 44, 95, 0.13),
+      0 4px 12px -4px rgba(0, 168, 89, 0.07),
+      inset 0 1px 0 rgba(255, 255, 255, 0.96),
+      inset 0 -1px 0 rgba(11, 44, 95, 0.05);
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .dark .glass-raised {
+    background: rgba(9, 24, 48, 0.78);
+    backdrop-filter: blur(22px) saturate(165%);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    border: 1px solid rgba(148, 184, 214, 0.18);
+    box-shadow:
+      0 16px 36px -12px rgba(0, 0, 0, 0.58),
+      0 4px 12px -4px rgba(0, 168, 89, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+  }
+
+  .glass-raised-interactive:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 18px 36px -10px rgba(11, 44, 95, 0.18),
+      0 6px 14px -4px rgba(0, 168, 89, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  }
+
+  /* Efek Tenggelam (Recessed / Sunken iOS Glass Well & Tab Track) */
+  .glass-sunken {
+    background: rgba(235, 244, 251, 0.66);
+    backdrop-filter: blur(14px) saturate(150%);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    border: 1px solid rgba(11, 44, 95, 0.11);
+    box-shadow:
+      inset 0 2px 6px rgba(11, 44, 95, 0.08),
+      inset 0 1px 2px rgba(11, 44, 95, 0.05),
+      0 1px 0 rgba(255, 255, 255, 0.86);
+  }
+
+  .dark .glass-sunken {
+    background: rgba(6, 15, 33, 0.68);
+    border: 1px solid rgba(56, 189, 248, 0.14);
+    box-shadow:
+      inset 0 2px 8px rgba(0, 0, 0, 0.55),
+      0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  /* Tactile Raised Pill / Tab Active State (Mayapada Navy -> Leaf Green Tint) */
+  .glass-pill-active {
+    background: linear-gradient(135deg, #0B2C5F 0%, #0D4B82 65%, #008C5F 100%);
+    color: #ffffff;
+    box-shadow:
+      0 6px 16px -4px rgba(11, 44, 95, 0.44),
+      inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  }
+
+  /* Mayapada Navy & Leaf Green Glass Header */
+  .glass-ocean-header {
+    background: linear-gradient(130deg, #0B2C5F 0%, #0E4D8A 58%, #00A859 100%);
+    box-shadow:
+      0 10px 26px -8px rgba(11, 44, 95, 0.38),
+      inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+
+  .btn-ocean {
+    background: linear-gradient(135deg, #0E4D8A 0%, #0B2C5F 100%);
+    color: #ffffff;
+    box-shadow:
+      0 6px 16px -4px rgba(11, 44, 95, 0.42),
+      inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
+  }
+
+  .btn-ocean:hover:not(:disabled) {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+
+  .btn-ocean:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: inset 0 2px 5px rgba(4, 22, 52, 0.45);
+  }
+
+  .btn-fresh {
+    background: linear-gradient(135deg, #00A859 0%, #0B8F50 100%);
+    color: #ffffff;
+    box-shadow:
+      0 6px 16px -4px rgba(0, 168, 89, 0.40),
+      inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
+  }
+
+  .btn-fresh:hover:not(:disabled) {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+  }
+
+  .btn-fresh:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: inset 0 2px 5px rgba(2, 62, 34, 0.45);
+  }
+
+  /* ==================== Dark Mode Calendar Controls -> Hijau Mayapada (#00A859) ==================== */
+  .dark input[type='date'],
+  .dark input[type='month'],
+  .dark input[type='week'],
+  .dark input[type='datetime-local'] {
+    color-scheme: dark;
+    accent-color: #00A859;
+    background-color: rgba(0, 168, 89, 0.14) !important;
+    border-color: rgba(0, 168, 89, 0.52) !important;
+    color: #A7F3D0 !important;
+  }
+
+  .dark input[type='date']:focus,
+  .dark input[type='month']:focus,
+  .dark input[type='week']:focus,
+  .dark input[type='datetime-local']:focus {
+    border-color: #00A859 !important;
+    box-shadow: 0 0 0 2px rgba(0, 168, 89, 0.38) !important;
+    outline: none;
+  }
+
+  .dark input[type='date']::-webkit-calendar-picker-indicator,
+  .dark input[type='month']::-webkit-calendar-picker-indicator,
+  .dark input[type='week']::-webkit-calendar-picker-indicator,
+  .dark input[type='datetime-local']::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.96;
+    filter: brightness(0) saturate(100%) invert(47%) sepia(83%) saturate(1352%) hue-rotate(122deg) brightness(98%) contrast(102%);
+    transition: transform 120ms ease, filter 120ms ease;
+  }
+
+  .dark input[type='date']::-webkit-calendar-picker-indicator:hover,
+  .dark input[type='month']::-webkit-calendar-picker-indicator:hover,
+  .dark input[type='week']::-webkit-calendar-picker-indicator:hover,
+  .dark input[type='datetime-local']::-webkit-calendar-picker-indicator:hover {
+    transform: scale(1.08);
+    filter: brightness(0) saturate(100%) invert(56%) sepia(86%) saturate(1320%) hue-rotate(122deg) brightness(106%) contrast(102%);
+  }
+
+  .dark input[type='date']::-webkit-datetime-edit-day-field:focus,
+  .dark input[type='date']::-webkit-datetime-edit-month-field:focus,
+  .dark input[type='date']::-webkit-datetime-edit-year-field:focus,
+  .dark input[type='month']::-webkit-datetime-edit-month-field:focus,
+  .dark input[type='month']::-webkit-datetime-edit-year-field:focus {
+    background-color: #00A859;
+    color: #ffffff;
+    border-radius: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+
+  .print-report-sheet {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+}

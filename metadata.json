@@ -1,0 +1,11 @@
+{
+  "name": "Remix Remix Remix DASHBOARD GA MHKN",
+  "description": "Centralized portal and dashboard for General Affairs to streamline operations, manage requests, and track departmental workflows efficiently.",
+  "requestFramePermissions": [
+    "geolocation",
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

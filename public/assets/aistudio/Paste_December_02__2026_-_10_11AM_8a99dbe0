@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>General Affair Dashboard - Mayapada Hospital</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        mayaBlue: {
+                            DEFAULT: '#0066B2',
+                            50: '#eef6fc',
+                            100: '#d9ecf9',
+                            500: '#0077d4',
+                            600: '#0066B2',
+                            700: '#00508d',
+                            800: '#003c6b',
+                            900: '#0a2540'
+                        },
+                        mayaGreen: {
+                            DEFAULT: '#00A859',
+                            50: '#eaf8f1',
+                            100: '#ccefdc',
+                            500: '#00c066',
+                            600: '#00A859',
+                            700: '#008546',
+                            800: '#006334'
+                        },
+                        deepNavy: '#0A2540'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f4f6f9; }
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .nav-accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .nav-accordion-content.open {
+            max-height: 500px;
+            transition: max-height 0.4s ease-in;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex h-screen overflow-hidden bg-slate-100">
+
+    <!-- NAVIGATION SIDEBAR (NEW ULTRA-MODERN DESIGN) -->
+    <aside id="sidebar" class="w-72 bg-deepNavy text-slate-300 flex flex-col justify-between transition-all duration-300 z-30 shrink-0 shadow-2xl">
+        <div class="flex flex-col h-full">
+            <!-- Brand & Hospital Logo Header -->
+            <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/40">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#0066B2] to-[#00A859] flex items-center justify-center text-white shadow-lg font-black text-xl tracking-tighter">
+                        M
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-white text-base tracking-tight leading-none">mayapada<span class="text-[#00A859]">.</span></h1>
+                        <p class="text-[10px] font-semibold text-[#0066B2] tracking-wider uppercase mt-0.5">hospital</p>
+                        <p class="text-[8px] italic text-slate-400">Experience Better Care</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Role Access & Status Indicator -->
+            <div class="px-4 py-3 bg-slate-900/60 border-b border-slate-800">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Mode Akses</span>
+                    <span id="roleBadge" class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-blue-500/20 text-blue-400 border border-blue-500/30">ADMIN GA</span>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-950/80 rounded-lg border border-slate-800 text-xs">
+                    <button id="btnRoleAdmin" onclick="setRole('admin')" class="py-1 text-center font-medium rounded-md bg-[#0066B2] text-white shadow transition">Admin GA</button>
+                    <button id="btnRoleUser" onclick="setRole('user')" class="py-1 text-center font-medium rounded-md text-slate-400 hover:text-white transition">User Unit</button>
+                </div>
+            </div>
+
+            <!-- Scrollable Navigation Menu -->
+            <nav class="flex-1 p-3 space-y-1.5 text-xs font-medium overflow-y-auto custom-scrollbar">
+                
+                <!-- Core Dashboard Section -->
+                <div class="px-2 pt-2 pb-1 text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Utama</div>
+                
+                <a href="#" onclick="switchMainTab('overview')" id="nav-overview" class="nav-item flex items-center justify-between px-3 py-2.5 rounded-xl text-white bg-[#0066B2] shadow-md transition">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-chart-pie w-4 text-center text-sm"></i>
+                        <span>Dashboard Overview</span>
+                    </div>
+                </a>
+
+                <a href="#" onclick="switchMainTab('sla')" id="nav-sla" class="nav-item flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800/60 hover:text-white transition">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-clock-rotate-left w-4 text-center text-sm"></i>
+                        <span>Kelola SLA & Periode</span>
+                    </div>
+                    <span class="px-1.5 py-0.5 rounded text-[9px] bg-slate-800 text-slate-300">96.5%</span>
+                </a>
+
+                <a href="#" onclick="switchMainTab('pelaporan')" id="nav-pelaporan" class="nav-item flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800/60 hover:text-white transition">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-ticket w-4 text-center text-sm"></i>
+                        <span>Pelaporan Tiket GA</span>
+                    </div>
+                    <span class="px-1.5 py-0.5 rounded-full text-[9px] bg-red-500/20 text-red-400 font-bold border border-red-500/30">3 Urgent</span>
+                </a>
+
+                <a href="#" onclick="switchMainTab('inspeksi')" id="nav-inspeksi" class="nav-item flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800/60 hover:text-white transition">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-clipboard-check w-4 text-center text-sm"></i>
+                        <span>Inspeksi (Daily/Weekly)</span>
+                    </div>
+                </a>
+
+                <!-- 9 GA Divisions Accordion Menu -->
+                <div class="px-2 pt-4 pb-1 text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Divisi Operasional GA</div>
+
+                <!-- 1. Security Hub -->
+                <div class="nav-accordion">
+                    <button onclick="toggleAccordion('sec-menu')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800/60 hover:text-white transition">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-shield-halved w-4 text-center text-sm text-blue-400"></i>
+                            <span>Security Hub</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200" id="sec-menu-arrow"></i>
+                    </button>
+                    <div id="sec-menu" class="nav-accordion-content space-y-1 pl-8 pr-2 py-1">
+                        <a href="#" onclick="switchDivTab('sec-patrol')" class="sub-nav-item block py-1.5 px-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-[11px]">Patroli & Tracker</a>
+                        <a href="#" onclick="switchDivTab('sec-visitor')" class="sub-nav-item block py-1.5 px-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-[11px]">Visitor & ID Badge</a>
+                        <a href="#" onclick="switchDivTab('sec-cctv')" class="sub-nav-item block py-1.5 px-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-[11px]">Monitoring & Rusak CCTV</a>
+                    </div>
+                </div>
+
+                <!-- 2. Cleaning Service -->
+                <div class="nav-accordion">
+                    <button onclick="toggleAccordion('cs-menu')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800/60 hover:text-white transition">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-broom w-4 text-center text-sm text-emerald-400"></i>
+                            <span>Cleaning Service</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-down text-[10px]" id="cs-menu-arrow"></i>
+                    </button>
+                    <div id="cs-menu" class="nav-accordion-content space-y-1 pl-8 pr-2 py-1">
+                        <a href="#" onclick="switchDivTab('cs-sweeping')" class="sub-nav-item block py-1.5 px-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-[11px]">Kebersihan & Sweeping</a>
+                        <a href="#" onclick="switchDivTab('cs-sla')" class="sub-nav-item block py-1.5 px-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-[11px]">SLA Respon CS</a>
+                        <a href="#" onclick="switchDivTab('cs-check')" class="sub-nav-item block py-1.5 px-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-[11px]">Checklist Daily & Weekly</a>
+                    </div>
+                </div>
+
+                <!-- 3. Linen & Laundry -->
+                <div class="nav-accordion">
+                    <button onclick="toggleAccordion('linen-menu')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800/60 hover:text-white transition">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-[#00A859] fa-shirt w-4 text-center text-sm text-cyan-400"></i>
+                            <span>Linen & Laundry</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-down text-[10px]" id="linen-menu-arrow"></i>
+                    </button>
+                    <div id="linen-menu" class="nav-accordion-content space-y-1 pl-8 pr-2 py-1">
+                        <a href="#" onclick="switchDivTab('linen-stock')" class="sub-nav-item block py-1.5 px-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-[11px]">Stok Linen & Wash</a>
+                        <a href="#" onclick="switchDivTab('linen-damage')" class="sub-nav-item block py-1.5 px-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-[11px]">Kerusakan Kain</a>
+                        <a href="#" onclick="switchDivTab('linen-storage')" class="sub-nav-item block py-1.5 px-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-[11px]">Audit Storage Linen</a>
+                    </div>
+                </div>
+
+                <!-- 4. Driver & Transport -->
+                <div class="nav-accordion">
+                    <button onclick="toggleAccordion('driver-menu')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800/60 hover:text-white transition">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-truck-medical w-4 text-center text-sm text-amber-400"></i>
+                            <span>Driver & Transport</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-down text-[10px]" id="driver-menu-arrow"></i>
+                    </button>
+                    <div id="driver-menu" class="nav-accordion-content space-y-1 pl-8 pr-2 py-1">
+                        <a href="#" onclick="switchDivTab('driver-fleet')" class="sub-nav-item block py-1.5 px-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-[11px]">Fleet & Jadwal Driver</a>
+                        <a href="#" onclick="switchDivTab('driver-inspect')" class="sub-nav-item block py-1.5 px-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-[11px]">Inspeksi Oli/Rem/BBM</a>
+                        <a href="#" onclick="switchDivTab('driver-amb')" class="sub-nav-item block py-1.5 px-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-[11px]">SLA Ambulance</a>
+                    </div>
+                </div>
+
+                <!-- 5. Hygiene & Sanitation -->
+                <div class="nav-accordion">
+                    <button onclick="toggleAccordion('hyg-menu')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800/60 hover:text-white transition">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-biohazard w-4 text-center text-sm text-purple-400"></i>
+                            <span>Hygiene & Sanitation</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-down text-[10px]" id="hyg-menu-arrow"></i>
+                    </button>
+                    <div id="hyg-menu" class="nav-accordion-content space-y-1 pl-8 pr-2 py-1">
+                        <a href="#" onclick="switchDivTab('hyg-b3')" class="sub-nav-item block py-1.5 px-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-[11px]">Limbah B3 & Medis</a>
+                        <a href="#" onclick="switchDivTab('hyg-pest')" class="sub-nav-item block py-1.5 px-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-[11px]">Pest Control & Uji Lab</a>
+                        <a href="#" onclick="switchDivTab('hyg-audit')" class="sub-nav-item block py-1.5 px-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-[11px]">Audit Higiene RS</a>
+                    </div>
+                </div>
+
+                <!-- 6. Mortuary -->
+                <div class="nav-accordion">
+                    <button onclick="toggleAccordion('mort-menu')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800/60 hover:text-white transition">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-snowflake w-4 text-center text-sm text-indigo-400"></i>
+                            <span>Mortuary (Kamar Jenazah)</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-down text-[10px]" id="mort-menu-arrow"></i>
+                    </button>
+                    <div id="mort-menu" class="nav-accordion-content space-y-1 pl-8 pr-2 py-1">
+                        <a href="#" onclick="switchDivTab('mort-freezer')" class="sub-nav-item block py-1.5 px-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-[11px]">Suhu Freezer Jenazah</a>
+                        <a href="#" onclick="switchDivTab('mort-reg')" class="sub-nav-item block py-1.5 px-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-[11px]">Registrasi Layanan</a>
+                        <a href="#" onclick="switchDivTab('mort-check')" class="sub-nav-item block py-1.5 px-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-[11px]">Checklist Kelayakan</a>
+                    </div>
+                </div>
+
+                <!-- 7. Aset GA -->
+                <div class="nav-accordion">
+                    <button onclick="toggleAccordion('asset-menu')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800/60 hover:text-white transition">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-boxes-stacked w-4 text-center text-sm text-[#00A859]"></i>
+                            <span>Aset GA (Non-Medis)</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-down text-[10px]" id="asset-menu-arrow"></i>
+                    </button>
+                    <div id="asset-menu" class="nav-accordion-content space-y-1 pl-8 pr-2 py-1">
+                        <a href="#" onclick="switchDivTab('asset-track')" class="sub-nav-item block py-1.5 px-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-[11px]">Tracking Inventaris</a>
+                        <a href="#" onclick="switchDivTab('asset-maint')" class="sub-nav-item block py-1.5 px-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-[11px]">Perawatan Mebel/Gedung</a>
+                        <a href="#" onclick="switchDivTab('asset-audit')" class="sub-nav-item block py-1.5 px-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-[11px]">Audit Kelayakan Aset</a>
+                    </div>
+                </div>
+
+                <!-- 8. Perizinan & Lisensi -->
+                <div class="nav-accordion">
+                    <button onclick="toggleAccordion('license-menu')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800/60 hover:text-white transition">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-file-contract w-4 text-center text-sm text-yellow-400"></i>
+                            <span>Perizinan & Lisensi</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-down text-[10px]" id="license-menu-arrow"></i>
+                    </button>
+                    <div id="license-menu" class="nav-accordion-content space-y-1 pl-8 pr-2 py-1">
+                        <a href="#" onclick="switchDivTab('lic-track')" class="sub-nav-item block py-1.5 px-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-[11px]">Masa Berlaku Izin</a>
+                        <a href="#" onclick="switchDivTab('lic-alarm')" class="sub-nav-item block py-1.5 px-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-[11px]">Alarm Kadaluarsa (K3/B3)</a>
+                        <a href="#" onclick="switchDivTab('lic-sla')" class="sub-nav-item block py-1.5 px-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-[11px]">SLA Perpanjangan</a>
+                    </div>
+                </div>
+
+                <!-- 9. Budget GA -->
+                <div class="nav-accordion">
+                    <button onclick="toggleAccordion('budget-menu')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-400 hover:bg-slate-800/60 hover:text-white transition">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-wallet w-4 text-center text-sm text-emerald-300"></i>
+                            <span>Budget & Anggaran GA</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-down text-[10px]" id="budget-menu-arrow"></i>
+                    </button>
+                    <div id="budget-menu" class="nav-accordion-content space-y-1 pl-8 pr-2 py-1">
+                        <a href="#" onclick="switchDivTab('budget-mon')" class="sub-nav-item block py-1.5 px-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-[11px]">Alokasi vs Realisasi</a>
+                        <a href="#" onclick="switchDivTab('budget-rab')" class="sub-nav-item block py-1.5 px-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-[11px]">Pengajuan RAB Perbaikan</a>
+                        <a href="#" onclick="switchDivTab('budget-verif')" class="sub-nav-item block py-1.5 px-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-[11px]">Verifikasi Mingguan/Bulan</a>
+                    </div>
+                </div>
+
+            </nav>
+
+            <!-- Sidebar User Profile Footer -->
+            <div class="p-3 border-t border-slate-800 bg-slate-950/60 flex items-center justify-between text-xs">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-[#0066B2] text-white flex items-center justify-center font-bold">
+                        GA
+                    </div>
+                    <div>
+                        <p id="userNameDisplay" class="font-bold text-white text-xs leading-none">Budi Santoso</p>
+                        <p id="userRoleDisplay" class="text-[9px] text-slate-400 mt-0.5">Head of General Affair</p>
+                    </div>
+                </div>
+                <div class="w-2 h-2 rounded-full bg-[#00A859] animate-pulse" title="System Online"></div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <div class="flex-1 flex flex-col h-screen overflow-hidden">
+        
+        <!-- TOP HEADER BAR -->
+        <header class="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between shrink-0 shadow-sm z-10">
+            <div class="flex items-center gap-4">
+                <button onclick="toggleSidebar()" class="text-slate-500 hover:text-slate-700 focus:outline-none">
+                    <i class="fa-solid fa-bars-staggered text-lg"></i>
+                </button>
+                <div class="flex items-center gap-2 text-xs text-slate-500">
+                    <span class="font-bold text-slate-800" id="currentUnitText">Mayapada Hospital Jakarta Selatan</span>
+                    <span>/</span>
+                    <span id="breadcrumbText" class="text-[#0066B2] font-semibold">Dashboard Overview</span>
+                </div>
+            </div>
+
+            <!-- Header Right Widgets -->
+            <div class="flex items-center gap-4">
+                <select id="hospitalUnitSelect" onchange="changeUnit(this.value)" class="text-xs bg-slate-50 border border-slate-300 text-slate-700 font-semibold py-1.5 px-3 rounded-lg focus:ring-2 focus:ring-[#0066B2] outline-none">
+                    <option value="MHJS">Mayapada Hospital Jakarta Selatan</option>
+                    <option value="MHTG">Mayapada Hospital Tangerang</option>
+                    <option value="MHKB">Mayapada Hospital Kuningan</option>
+                    <option value="MHSB">Mayapada Hospital Surabaya</option>
+                    <option value="MHBD">Mayapada Hospital Bandung</option>
+                </select>
+
+                <div class="relative">
+                    <button class="relative p-2 text-slate-500 hover:text-slate-700 rounded-full hover:bg-slate-100">
+                        <i class="fa-regular fa-bell text-base"></i>
+                        <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full animate-ping"></span>
+                        <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- DYNAMIC WORKSPACE MAIN (SCROLLABLE) -->
+        <main class="flex-1 overflow-y-auto custom-scrollbar p-6" id="mainWorkspace">
+            
+            <!-- SECTION 1: OVERVIEW KPI -->
+            <section id="tab-overview" class="space-y-6">
+                <!-- Top Metric Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Tiket GA</p>
+                            <h3 class="text-2xl font-extrabold text-slate-800 mt-1">142 <span class="text-xs font-normal text-slate-500">bln ini</span></h3>
+                            <p class="text-[11px] text-[#00A859] font-semibold mt-1 flex items-center gap-1">
+                                <i class="fa-solid fa-circle-check"></i> 94.8% SLA Solved
+                            </p>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-blue-50 text-[#0066B2] flex items-center justify-center text-xl font-bold">
+                            <i class="fa-solid fa-ticket"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Security & Patrol</p>
+                            <h3 class="text-2xl font-extrabold text-slate-800 mt-1">12 / 12 <span class="text-xs font-normal text-slate-500">Pos</span></h3>
+                            <p class="text-[11px] text-[#00A859] font-semibold mt-1 flex items-center gap-1">
+                                <i class="fa-solid fa-shield-check"></i> Status Patroli Aman
+                            </p>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-[#00A859] flex items-center justify-center text-xl font-bold">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Suhu Freezer Mortuary</p>
+                            <h3 class="text-2xl font-extrabold text-indigo-600 mt-1">-4.2 °C</h3>
+                            <p class="text-[11px] text-[#00A859] font-semibold mt-1 flex items-center gap-1">
+                                <i class="fa-solid fa-snowflake"></i> Optimal (-2°C s/d -6°C)
+                            </p>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl font-bold">
+                            <i class="fa-solid fa-temperature-arrow-down"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Masa Berlaku Ijin</p>
+                            <h3 class="text-2xl font-extrabold text-amber-600 mt-1">2 <span class="text-xs font-normal text-slate-500">Izin Expiring</span></h3>
+                            <p class="text-[11px] text-amber-600 font-semibold mt-1 flex items-center gap-1">
+                                <i class="fa-solid fa-clock-rotate-left"></i> Perlu Perpanjangan
+                            </p>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl font-bold">
+                            <i class="fa-solid fa-file-contract"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Graphs Row -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-sm">Tren Respon & Penyelesaian SLA GA</h4>
+                                <p class="text-xs text-slate-500">Kepatuhan Kecepatan Penanganan Masalah Fasilitas RS</p>
+                            </div>
+                            <span class="text-xs font-bold bg-slate-100 text-slate-600 px-3 py-1 rounded-lg">2026</span>
+                        </div>
+                        <div class="h-64">
+                            <canvas id="slaTrendChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                        <div class="mb-4">
+                            <h4 class="font-bold text-slate-800 text-sm">Distribusi Tiket Per Divisi GA</h4>
+                            <p class="text-xs text-slate-500">Proporsi Beban Kerja Operasional</p>
+                        </div>
+                        <div class="h-64 relative flex items-center justify-center">
+                            <canvas id="ticketDistributionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION DYNAMIC CONTAINER FOR ALL DIVISIONS -->
+            <section id="tab-dynamic-division" class="space-y-6 hidden">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2.5" id="dynamicDivTitle">
+                                <i class="fa-solid fa-layer-group text-[#0066B2]"></i> <span>Security Patrol & Tracker</span>
+                            </h2>
+                            <p class="text-xs text-slate-500 mt-0.5" id="dynamicDivSubtitle">Integrasi Monitoring SLA, Pelaporan Real-Time, & Audit Inspeksi Checklist</p>
+                        </div>
+                        <div id="dynamicDivActionHeader">
+                            <button onclick="triggerQuickAction()" class="px-4 py-2 bg-[#0066B2] text-white text-xs font-semibold rounded-xl hover:bg-blue-700 transition flex items-center gap-2 shadow-sm">
+                                <i class="fa-solid fa-plus"></i> <span id="quickActionBtnText">Input Log Patroli Baru</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Workspace Form/Table View injected by JS -->
+                    <div id="dynamicContentBody">
+                        <!-- Dynamic content built in JS based on sub-menu -->
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC SYSTEM -->
+    <script>
+        let currentRole = 'admin';
+        let slaChartInstance = null;
+        let distributionChartInstance = null;
+
+        window.onload = function() {
+            initOverviewCharts();
+        };
+
+        // Accordion Toggle Sidebar Menu
+        function toggleAccordion(id) {
+            const content = document.getElementById(id);
+            const arrow = document.getElementById(id + '-arrow');
+            
+            document.querySelectorAll('.nav-accordion-content').forEach(el => {
+                if(el.id !== id) el.classList.remove('open');
+            });
+            document.querySelectorAll('.fa-chevron-down').forEach(el => {
+                if(el.id !== id + '-arrow') el.style.transform = 'rotate(0deg)';
+            });
+
+            content.classList.toggle('open');
+            if(content.classList.contains('open')) {
+                arrow.style.transform = 'rotate(180deg)';
+            } else {
+                arrow.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        // Sidebar Responsive Toggle
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('-ml-72');
+        }
+
+        // Set Access Role
+        function setRole(role) {
+            currentRole = role;
+            const btnAdmin = document.getElementById('btnRoleAdmin');
+            const btnUser = document.getElementById('btnRoleUser');
+            const roleBadge = document.getElementById('roleBadge');
+            
+            if(role === 'admin') {
+                btnAdmin.className = "py-1 text-center font-medium rounded-md bg-[#0066B2] text-white shadow transition";
+                btnUser.className = "py-1 text-center font-medium rounded-md text-slate-400 hover:text-white transition";
+                roleBadge.textContent = "ADMIN GA";
+                roleBadge.className = "px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-blue-500/20 text-blue-400 border border-blue-500/30";
+                document.getElementById('userNameDisplay').textContent = "Budi Santoso";
+                document.getElementById('userRoleDisplay').textContent = "Head of General Affair";
+            } else {
+                btnUser.className = "py-1 text-center font-medium rounded-md bg-[#00A859] text-white shadow transition";
+                btnAdmin.className = "py-1 text-center font-medium rounded-md text-slate-400 hover:text-white transition";
+                roleBadge.textContent = "USER UNIT";
+                roleBadge.className = "px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
+                document.getElementById('userNameDisplay').textContent = "Dr. Anita Wijaya";
+                document.getElementById('userRoleDisplay').textContent = "Head Nurse Lt. 5";
+            }
+        }
+
+        // Change Hospital Unit
+        function changeUnit(code) {
+            const select = document.getElementById('hospitalUnitSelect');
+            document.getElementById('currentUnitText').textContent = select.options[select.selectedIndex].text;
+        }
+
+        // Main Tab Switcher
+        function switchMainTab(tabId) {
+            document.getElementById('tab-overview').classList.add('hidden');
+            document.getElementById('tab-dynamic-division').classList.remove('hidden');
+
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('bg-[#0066B2]', 'text-white'));
+            
+            if(tabId === 'overview') {
+                document.getElementById('tab-overview').classList.remove('hidden');
+                document.getElementById('tab-dynamic-division').classList.add('hidden');
+                document.getElementById('nav-overview').classList.add('bg-[#0066B2]', 'text-white');
+                document.getElementById('breadcrumbText').textContent = 'Dashboard Overview';
+            } else if(tabId === 'sla') {
+                renderSlaManagementView();
+            } else if(tabId === 'pelaporan') {
+                renderPelaporanView();
+            } else if(tabId === 'inspeksi') {
+                renderInspeksiView();
+            }
+        }
+
+        // Switch Specific Sub-Menu Division
+        function switchDivTab(divKey) {
+            document.getElementById('tab-overview').classList.add('hidden');
+            document.getElementById('tab-dynamic-division').classList.remove('hidden');
+
+            // Render content according to selected division sub-menu
+            renderDivisionContent(divKey);
+        }
+
+        // Division Content Renderer
+        function renderDivisionContent(key) {
+            const titleEl = document.getElementById('dynamicDivTitle');
+            const subTitleEl = document.getElementById('dynamicDivSubtitle');
+            const body = document.getElementById('dynamicContentBody');
+            const btnText = document.getElementById('quickActionBtnText');
+
+            const divMap = {
+                // Security
+                'sec-patrol': { title: 'Security Patrol Checkpoint & Tracker', sub: 'Monitoring real-time rotasi patroli dan checklist kondisi pos fisik', btn: 'Catat Checkpoint Patroli', render: renderSecPatrol },
+                'sec-visitor': { title: 'Visitor Management & Log Badge ID', sub: 'Registrasi pengunjung VIP/Biasa dan monitoring peminjaman kartu ID', btn: 'Registrasi Tamu Baru', render: renderSecVisitor },
+                'sec-cctv': { title: 'Monitoring & Pelaporan Rusak CCTV', sub: 'Status keaktifan kamera keamanan RS & form tiket perbaikan', btn: 'Laporkan Rusak CCTV', render: renderSecCctv },
+
+                // Cleaning
+                'cs-sweeping': { title: 'Cleaning Service Sweeping & Deep Cleaning', sub: 'Penjadwalan kebersihan berkala & sweeping area high-touch', btn: 'Form Deep Cleaning', render: renderGenericModule },
+                'cs-sla': { title: 'SLA Respon CS Kebersihan', sub: 'Evaluasi kecepatan respon pembersihan tumpahan / kotoran', btn: 'Update Respon CS', render: renderGenericModule },
+                'cs-check': { title: 'Checklist Kebersihan Daily & Weekly', sub: 'Form inspeksi standar toilet, koridor, dan ruang pasien', btn: 'Input Checklist CS', render: renderGenericModule },
+
+                // Linen
+                'linen-stock': { title: 'Linen & Laundry Stock Tracker', sub: 'Pencatatan sirkulasi linen bersih, kotor, dan proses laundry', btn: 'Input Terima Linen', render: renderGenericModule },
+                'linen-damage': { title: 'Pelaporan Kerusakan Kain & Aphkir', sub: 'Tracing linen robek/noda permanen untuk penggantian baru', btn: 'Laporkan Kain Rusak', render: renderGenericModule },
+                'linen-storage': { title: 'Audit Storage Room Linen', sub: 'Inspeksi suhu, kelembaban, dan kepatuhan penyimpanan linen higienis', btn: 'Audit Storage', render: renderGenericModule },
+
+                // Driver & Transport
+                'driver-fleet': { title: 'Fleet Management & Driver Schedule', sub: 'Penjadwalan armada kendaraan dinas dan supir penugasan', btn: 'Jadwalkan Driver', render: renderGenericModule },
+                'driver-inspect': { title: 'Inspeksi Kendaraan (Oli/Rem/BBM)', sub: 'Checklist harian kesiapan ambulans & mobil operasional', btn: 'Checklist Kendaraan', render: renderGenericModule },
+                'driver-amb': { title: 'SLA Response Time Ambulans', sub: 'Tracking ketepatan waktu emergency response ambulans RS', btn: 'Log Dispatch Ambulans', render: renderGenericModule },
+
+                // Hygiene & Sanitation
+                'hyg-b3': { title: 'Pengelolaan Limbah B3 & Medis', sub: 'Manifest limbah infeksius, tajam, dan pemusnahan berkala', btn: 'Catat Weigh-In B3', render: renderHygB3 },
+                'hyg-pest': { title: 'Pest Control & Uji Lab Kualitas Udara', sub: 'Monitoring perkembangbiakan hama & uji swab kebersihan permukaan', btn: 'Input Uji Lab', render: renderGenericModule },
+                'hyg-audit': { title: 'Audit Higiene & Sanitasi RS', sub: 'Inspeksi berkala dapur gizi, air bersih, dan fasilitas pendukung', btn: 'Submit Audit Hygiene', render: renderGenericModule },
+
+                // Mortuary
+                'mort-freezer': { title: 'Monitoring Suhu Freezer Kamar Jenazah', sub: 'Pelaporan suhu real-time & alert jika terjadi penurunan pendinginan', btn: 'Log Suhu Manual', render: renderMortFreezer },
+                'mort-reg': { title: 'Registrasi Layanan Mortuary', sub: 'Pendataan penerimaan dan penyerahan jenazah RS', btn: 'Registrasi Jenazah', render: renderGenericModule },
+                'mort-check': { title: 'Checklist Kelayakan & Kebersihan Mortuary', sub: 'Audit higienitas dan ketersediaan APD petugas jenazah', btn: 'Input Checklist Mortuary', render: renderGenericModule },
+
+                // Aset GA
+                'asset-track': { title: 'Tracking Inventaris Aset GA (Non-Medis)', sub: 'Database mebel, AC, elektronik, dan sarana non-medis', btn: 'Tambah Aset Baru', render: renderGenericModule },
+                'asset-maint': { title: 'Perawatan Mebel & Fasilitas Gedung', sub: 'Jadwal maintenance preventif fisik bangunan dan furniture', btn: 'Jadwal Perawatan', render: renderGenericModule },
+                'asset-audit': { title: 'Audit Kelayakan Aset Non-Medis', sub: 'Penilaian kondisi aset untuk rekomendasi replacement/repair', btn: 'Submit Audit Aset', render: renderGenericModule },
+
+                // Perizinan
+                'lic-track': { title: 'Tracking Masa Berlaku Perizinan RS', sub: 'Monitoring izin operasional, K3, Radiologi, B3, & Damkar', btn: 'Tambah Perizinan', render: renderLicTrack },
+                'lic-alarm': { title: 'Alarm Kadaluarsa & Notification System', sub: 'Notifikasi H-90, H-60, H-30 sebelum perizinan habis berlaku', btn: 'Konfirmasi Alarm', render: renderGenericModule },
+                'lic-sla': { title: 'SLA Perpanjangan Izin & Dokumen', sub: 'Tracking durasi pengurusan izin di instansi terkait', btn: 'Update Status Izin', render: renderGenericModule },
+
+                // Budget
+                'budget-mon': { title: 'Monitoring Alokasi vs Realisasi Anggaran', sub: 'Transparansi penyerapan budget operasional GA per sub-bagian', btn: 'Filter Anggaran', render: renderBudgetMon },
+                'budget-rab': { title: 'Pengajuan RAB Perbaikan & Pengadaan GA', sub: 'Formulir pengajuan dana perbaikan sarana RS', btn: 'Buat Draft RAB', render: renderGenericModule },
+                'budget-verif': { title: 'Verifikasi Anggaran Mingguan/Bulanan', sub: 'Persetujuan pimpinan untuk klaim SLA & biaya vendor GA', btn: 'Verifikasi Pengeluaran', render: renderGenericModule }
+            };
+
+            const mod = divMap[key] || { title: 'Modul GA System', sub: 'Integrasi Sistem General Affair Mayapada Hospital', btn: 'Tambah Data', render: renderGenericModule };
+
+            titleEl.innerHTML = `<i class="fa-solid fa-[#0066B2] fa-[#00A859] fa-cubes text-[#0066B2]"></i> ${mod.title}`;
+            subTitleEl.textContent = mod.sub;
+            btnText.textContent = mod.btn;
+            document.getElementById('breadcrumbText').textContent = mod.title;
+
+            mod.render(body);
+        }
+
+        // Specific View Renderers
+        function renderSecPatrol(container) {
+            container.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+                    <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                        <span class="text-xs text-slate-500 font-semibold">Total Pos Patroli</span>
+                        <h4 class="text-xl font-bold text-slate-800">12 Pos Utama</h4>
+                    </div>
+                    <div class="p-4 bg-[#00A859]/10 border border-[#00A859]/20 rounded-xl">
+                        <span class="text-xs text-[#00A859] font-bold">Patroli Shift Ini</span>
+                        <h4 class="text-xl font-bold text-[#00A859]">100% Complete</h4>
+                    </div>
+                    <div class="p-4 bg-amber-50 border border-amber-200 rounded-xl">
+                        <span class="text-xs text-amber-700 font-bold">Temuan Anomalies</span>
+                        <h4 class="text-xl font-bold text-amber-800">1 Temuan (Lampu Mati)</h4>
+                    </div>
+                </div>
+
+                <table class="w-full text-left text-xs text-slate-600">
+                    <thead class="bg-slate-100 uppercase text-[10px] text-slate-500 font-bold">
+                        <tr>
+                            <th class="p-3">Waktu Checkpoint</th>
+                            <th class="p-3">Pos Security</th>
+                            <th class="p-3">Petugas Officer</th>
+                            <th class="p-3">Status Kunci & Pintu</th>
+                            <th class="p-3">Kondisi Area</th>
+                            <th class="p-3">Action Required</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <tr>
+                            <td class="p-3 font-semibold">08:15 WIB</td>
+                            <td class="p-3">Pos 01 - Main Lobby & Dropoff</td>
+                            <td class="p-3">Danru Herman</td>
+                            <td class="p-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Aman/Terkunci</span></td>
+                            <td class="p-3">Kondusif & Bersih</td>
+                            <td class="p-3 text-slate-400">Nihil</td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold">08:30 WIB</td>
+                            <td class="p-3">Pos 04 - Basement Parking B2</td>
+                            <td class="p-3">Anggota Agus</td>
+                            <td class="p-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Aman</span></td>
+                            <td class="p-3 text-amber-700 font-semibold">Lampu jalur B2 redup</td>
+                            <td class="p-3"><span class="px-2 py-0.5 rounded bg-blue-100 text-[#0066B2] font-bold">Tiket GA Created</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function renderMortFreezer(container) {
+            container.innerHTML = `
+                <div class="p-4 bg-indigo-50/60 border border-indigo-200 rounded-2xl mb-5 flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-indigo-900 uppercase">Suhu Ruang Freezer Mortuary #01</span>
+                        <h3 class="text-3xl font-extrabold text-indigo-600 mt-1">-4.2 °C</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Batas Normal Kemenkes: -2.0°C s/d -6.0°C</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="px-3 py-1 rounded-full bg-[#00A859] text-white text-xs font-bold shadow-sm">Status: Normal Optimal</span>
+                        <p class="text-[11px] text-slate-400 mt-2">Sensor Auto-sync: 2 menit lalu</p>
+                    </div>
+                </div>
+
+                <h4 class="font-bold text-slate-800 text-xs uppercase mb-3">Log Pencatatan Suhu Manual & Verifikasi Digital</h4>
+                <table class="w-full text-left text-xs text-slate-600">
+                    <thead class="bg-slate-100 uppercase text-[10px] text-slate-500 font-bold">
+                        <tr>
+                            <th class="p-3">Tanggal / Jam</th>
+                            <th class="p-3">Freezer ID</th>
+                            <th class="p-3">Suhu Terukur</th>
+                            <th class="p-3">Petugas Verifikator</th>
+                            <th class="p-3">Status Kompresor</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <tr>
+                            <td class="p-3 font-semibold">29 Nov 2026 - 08:00</td>
+                            <td class="p-3">Cabinet A-01</td>
+                            <td class="p-3 font-bold text-indigo-600">-4.2 °C</td>
+                            <td class="p-3">Dr. Suhendra (K3RS)</td>
+                            <td class="p-3"><span class="text-emerald-600 font-bold"><i class="fa-solid fa-circle-check"></i> Running Well</span></td>
+                        </tr>
+                        <tr>
+                            <td class="p-3 font-semibold">29 Nov 2026 - 04:00</td>
+                            <td class="p-3">Cabinet A-01</td>
+                            <td class="p-3 font-bold text-indigo-600">-4.0 °C</td>
+                            <td class="p-3">Petugas Bambang</td>
+                            <td class="p-3"><span class="text-emerald-600 font-bold"><i class="fa-solid fa-circle-check"></i> Running Well</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function renderLicTrack(container) {
+            container.innerHTML = `
+                <div class="space-y-4">
+                    <div class="p-4 bg-amber-50 border border-amber-200 rounded-xl flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-triangle-exclamation text-amber-600 text-xl"></i>
+                            <div>
+                                <h5 class="font-bold text-amber-900 text-xs">Peringatan Kadaluarsa Izin Operasional</h5>
+                                <p class="text-[11px] text-amber-700">2 Izin membutuhkan proses perpanjangan dalam kurun 60 Hari Ke Depan.</p>
+                            </div>
+                        </div>
+                        <button class="px-3 py-1.5 bg-amber-600 text-white text-xs font-semibold rounded-lg">Proses SLA Perpanjangan</button>
+                    </div>
+
+                    <table class="w-full text-left text-xs text-slate-600">
+                        <thead class="bg-slate-100 uppercase text-[10px] text-slate-500 font-bold">
+                            <tr>
+                                <th class="p-3">Nama Izin / Lisensi</th>
+                                <th class="p-3">Instansi Penerbit</th>
+                                <th class="p-3">Masa Berlaku s/d</th>
+                                <th class="p-3">Sisa Hari</th>
+                                <th class="p-3">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            <tr>
+                                <td class="p-3 font-bold text-slate-800">Izin Operasional Genset & K3 Listrik</td>
+                                <td class="p-3">Disnaker DKI Jakarta</td>
+                                <td class="p-3 font-semibold text-red-600">15 Des 2026</td>
+                                <td class="p-3 font-bold text-red-600">16 Hari</td>
+                                <td class="p-3"><span class="px-2 py-0.5 rounded bg-red-100 text-red-700 font-bold">Critical Renewal</span></td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-slate-800">Izin Pembuangan Limbah Cair (IPLC)</td>
+                                <td class="p-3">Dinas Lingkungan Hidup</td>
+                                <td class="p-3 font-semibold text-amber-600">20 Jan 2027</td>
+                                <td class="p-3 font-bold text-amber-600">52 Hari</td>
+                                <td class="p-3"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-700 font-bold">Warning SLA</span></td>
+                            </tr>
+                            <tr>
+                                <td class="p-3 font-bold text-slate-800">Sertifikat Laik Fungsi (SLF) Gedung Tower 2</td>
+                                <td class="p-3">DPTMP DKI Jakarta</td>
+                                <td class="p-3 font-semibold text-slate-700">10 Nov 2028</td>
+                                <td class="p-3 text-slate-500">711 Hari</td>
+                                <td class="p-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold">Aktif Valid</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function renderBudgetMon(container) {
+            container.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+                    <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                        <span class="text-xs text-slate-500 font-semibold">Total Alokasi Budget GA Q4</span>
+                        <h4 class="text-xl font-bold text-slate-800">Rp 1.250.000.000</h4>
+                    </div>
+                    <div class="p-4 bg-blue-50 border border-blue-200 rounded-xl">
+                        <span class="text-xs text-[#0066B2] font-semibold">Realisasi s/d Hari Ini</span>
+                        <h4 class="text-xl font-bold text-[#0066B2]">Rp 840.500.000 (67%)</h4>
+                    </div>
+                    <div class="p-4 bg-emerald-50 border border-emerald-200 rounded-xl">
+                        <span class="text-xs text-[#00A859] font-semibold">Sisa Anggaran Available</span>
+                        <h4 class="text-xl font-bold text-[#00A859]">Rp 409.500.000</h4>
+                    </div>
+                </div>
+
+                <h4 class="font-bold text-slate-800 text-xs uppercase mb-3">Realisasi Per Bagian GA</h4>
+                <div class="space-y-3 text-xs">
+                    <div>
+                        <div class="flex justify-between font-semibold mb-1">
+                            <span>Facility & Building Maintenance</span>
+                            <span>Rp 450.000.000 / Rp 600.000.000 (75%)</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2">
+                            <div class="bg-[#0066B2] h-2 rounded-full" style="width: 75%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between font-semibold mb-1">
+                            <span>Housekeeping & Cleaning Chemical</span>
+                            <span>Rp 210.000.000 / Rp 300.000.000 (70%)</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2">
+                            <div class="bg-[#00A859] h-2 rounded-full" style="width: 70%"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSecVisitor(container) {
+            container.innerHTML = `<div class="p-4 bg-slate-50 rounded-xl text-xs text-slate-600">Tabel Registrasi Tamu VIP & Peminjaman Badge ID Pengunjung Medis. (Status Real-time Active).</div>`;
+        }
+
+        function renderSecCctv(container) {
+            container.innerHTML = `<div class="p-4 bg-slate-50 rounded-xl text-xs text-slate-600">Tabel Monitoring Status 128 Unit Kamera CCTV GA & Tiket Perbaikan Kerusakan.</div>`;
+        }
+
+        function renderHygB3(container) {
+            container.innerHTML = `<div class="p-4 bg-slate-50 rounded-xl text-xs text-slate-600">Manifest Penimbangan Limbah B3 Medis & Jadwal Pick-up Transporter Berizin.</div>`;
+        }
+
+        function renderGenericModule(container) {
+            container.innerHTML = `
+                <div class="p-8 text-center bg-slate-50 border border-dashed border-slate-200 rounded-2xl">
+                    <i class="fa-solid fa-list-check text-4xl text-[#0066B2] mb-3"></i>
+                    <h4 class="font-bold text-slate-800 text-sm">Modul Operasional GA Siap Digunakan</h4>
+                    <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">Data terintegrasi secara otomatis dengan SLA Response Time, Pelaporan Tiket, dan Audit Inspeksi Harian/Mingguan RS.</p>
+                </div>
+            `;
+        }
+
+        function renderSlaManagementView() {
+            renderDivisionContent('cs-sla');
+        }
+
+        function renderPelaporanView() {
+            renderDivisionContent('sec-patrol');
+        }
+
+        function renderInspeksiView() {
+            renderDivisionContent('cs-check');
+        }
+
+        function triggerQuickAction() {
+            alert('Formulir Aksi Cepat / Input Data Baru Berhasil Diberdayakan!');
+        }
+
+        // Overview Chart Initializer
+        function initOverviewCharts() {
+            const ctx1 = document.getElementById('slaTrendChart').getContext('2d');
+            slaChartInstance = new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: ['Jun', 'Jul', 'Agt', 'Sep', 'Okt', 'Nov'],
+                    datasets: [
+                        { label: 'SLA Respon (%)', data: [93, 95, 92, 96, 94, 96.5], borderColor: '#0066B2', backgroundColor: 'rgba(0, 102, 178, 0.08)', fill: true, tension: 0.3 },
+                        { label: 'SLA Selesai (%)', data: [89, 91, 90, 93, 92, 94.8], borderColor: '#00A859', borderWidth: 2, borderDash: [4, 4], tension: 0.3 }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            const ctx2 = document.getElementById('ticketDistributionChart').getContext('2d');
+            distributionChartInstance = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Facility Maint.', 'Security Hub', 'Housekeeping', 'Linen', 'Driver', 'Lainnya'],
+                    datasets: [{ data: [40, 18, 22, 10, 6, 4], backgroundColor: ['#0066B2', '#00A859', '#f59e0b', '#6366f1', '#ec4899', '#64748b'] }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '70%' }
+            });
+        }
+    </script>
+</body>
+</html>
