@@ -34,8 +34,6 @@ import {
   hasModulePermission,
   resolveDefaultDashboardMenu,
 } from './utils/erpLogic';
-import { setStoredSession } from './utils/authStorage';
-import { signOutGoogle } from './utils/googleAuth';
 
 // Lazy-loaded heavy sidebar & secondary modules so Login & Dashboard load instantaneously
 const PortalFmsgaView = lazy(() =>
@@ -401,7 +399,7 @@ export default function App() {
   ) => {
     const qrTarget = resolveQrMenuFromLocation();
     const resolvedTarget = targetMenu ?? qrTarget;
-    setToken(newToken || 'local-offline-session');
+    setToken(newToken);
     setUser(newUser);
     setPermissions(newPerms);
     setRecoveryKeyBanner(recoveryKey ?? null);
@@ -435,8 +433,6 @@ export default function App() {
     setDashboardAccessRules(getDefaultDashboardAccessRules());
     setActiveMenu('dashboard');
     setMenuHistory([]);
-    setStoredSession(null);
-    signOutGoogle().catch(() => {});
     refreshAuthStatus();
   };
 
